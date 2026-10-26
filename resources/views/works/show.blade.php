@@ -55,7 +55,12 @@ use Illuminate\Support\Str;
               <div class="row mb-3">
                 <div class="col-md-6">
                   <strong>Tipo Lavoro:</strong>
-                  <p>{{ $work->tipo_lavoro }}</p>
+                  <p>
+                    {{ $work->tipo_lavoro }}
+                    @if($work->customerPacchetto)
+                      <br><span class="badge bg-info text-dark"><i class="bi bi-box-seam"></i> Scalato da pacchetto: {{ $work->customerPacchetto->pacchetto->nome }}</span>
+                    @endif
+                  </p>
                 </div>
                 <div class="col-md-6">
                   <strong>Cliente:</strong>

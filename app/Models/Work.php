@@ -15,6 +15,7 @@ class Work extends Model
         'tipo_lavoro',
         'customer_id',
         'appaltatore_id',
+        'customer_pacchetto_id',
         'status_lavoro',
         'data_esecuzione',
         'costo_lavoro',
@@ -55,6 +56,12 @@ class Work extends Model
     public function appaltatore()
     {
         return $this->belongsTo(Appaltatore::class);
+    }
+
+    // Acquisto pacchetto da cui il lavoro è stato scalato
+    public function customerPacchetto()
+    {
+        return $this->belongsTo(CustomerPacchetto::class);
     }
 
     // Relazione con le righe servizio (Lavoro Servizi)

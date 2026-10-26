@@ -102,6 +102,14 @@ use App\Http\Controllers\CustomerController;
 
 Route::resource('customers', CustomerController::class)->middleware('auth');
 
+use App\Http\Controllers\CustomerPacchettoController;
+use App\Http\Controllers\PacchettoController;
+
+Route::resource('pacchetti', PacchettoController::class)->except('show')
+    ->parameters(['pacchetti' => 'pacchetto'])->middleware('auth');
+Route::resource('pacchetti-acquisti', CustomerPacchettoController::class)->except('show')
+    ->parameters(['pacchetti-acquisti' => 'acquisto'])->middleware('auth');
+
 use App\Http\Controllers\AppaltatoreController;
 
 Route::resource('appaltatori', AppaltatoreController::class)->middleware('auth');
@@ -286,6 +294,7 @@ use App\Http\Controllers\ChiusuraGiornoController;
 use App\Http\Controllers\ReportClientiController;
 use App\Http\Controllers\ReportDipendentiController;
 use App\Http\Controllers\ReportLavoriController;
+use App\Http\Controllers\ReportPacchettiController;
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/reports/dipendenti', [ReportDipendentiController::class, 'index'])->name('reports.dipendenti.index');
@@ -299,6 +308,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reports/clienti', [ReportClientiController::class, 'index'])->name('reports.clienti.index');
     Route::post('/reports/clienti', [ReportClientiController::class, 'generate'])->name('reports.clienti.generate');
     Route::post('/reports/clienti/pdf', [ReportClientiController::class, 'pdf'])->name('reports.clienti.pdf');
+
+    Route::get('/reports/pacchetti', [ReportPacchettiController::class, 'index'])->name('reports.pacchetti.index');
+    Route::get('/reports/pacchetti/pdf', [ReportPacchettiController::class, 'pdf'])->name('reports.pacchetti.pdf');
 
     Route::get('/chiusure-giorno', [ChiusuraGiornoController::class, 'index'])->name('chiusure.index');
     Route::get('/chiusure-giorno/create', [ChiusuraGiornoController::class, 'create'])->name('chiusure.create');

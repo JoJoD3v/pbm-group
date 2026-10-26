@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Appaltatore;
 use App\Models\Customer;
+use App\Models\CustomerPacchetto;
 use App\Models\Material;
 use App\Models\Service;
 use App\Models\Warehouse;
@@ -12,6 +13,7 @@ use App\Models\Worker;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class WorkController extends Controller
 {
@@ -100,8 +102,9 @@ class WorkController extends Controller
         $customers = Customer::all()->sortBy(fn ($c) => $c->customer_type === 'fisica' ? $c->full_name : $c->ragione_sociale)->values();
         $materials = Material::all();
         $warehouses = Warehouse::all();
+        $acquistiPacchetti = $this->acquistiPacchettiPerCliente();
 
-        return view('works.create', compact('customers', 'materials', 'warehouses'));
+        return view('works.create', compact('customers', 'materials', 'warehouses', 'acquistiPacchetti'));
     }
 
     public function createDisposal()
@@ -110,8 +113,56 @@ class WorkController extends Controller
         $customers = Customer::all()->sortBy(fn ($c) => $c->customer_type === 'fisica' ? $c->full_name : $c->ragione_sociale)->values();
         $materials = Material::with('deposits')->get();
         $warehouses = Warehouse::all();
+        $acquistiPacchetti = $this->acquistiPacchettiPerCliente();
 
-        return view('works.create_disposal', compact('customers', 'materials', 'warehouses'));
+        return view('works.create_disposal', compact('customers', 'materials', 'warehouses', 'acquistiPacchetti'));
+    }
+
+    /**
+     * Acquisti pacchetto selezionabili nel form lavoro, raggruppati per cliente.
+     * In modifica include anche l'acquisto già collegato al lavoro anche se esaurito.
+     */
+    private function acquistiPacchettiPerCliente(?Work $work = null)
+    {
+        return CustomerPacchetto::with('pacchetto')
+            ->withUtilizzati()
+            ->orderBy('data_acquisto')
+            ->get()
+            ->filter(fn ($a) => $a->residuo > 0 || $a->id === $work?->customer_pacchetto_id)
+            ->groupBy('customer_id')
+            ->map(fn ($gruppo) => $gruppo->map(fn ($a) => ['id' => $a->id, 'label' => $a->label])->values());
+    }
+
+    /**
+     * Verifica l'acquisto pacchetto scelto e restituisce l'id da salvare (null se non scalato).
+     * Va chiamato dentro una transazione: il lock sull'acquisto evita di superare i viaggi residui.
+     */
+    private function pacchettoDaScalare(Request $request, ?Work $work = null): ?int
+    {
+        if (! $request->filled('customer_pacchetto_id')) {
+            return null;
+        }
+
+        $acquisto = CustomerPacchetto::lockForUpdate()->find($request->customer_pacchetto_id);
+
+        if (! $acquisto || $acquisto->customer_id != $request->customer_id) {
+            throw ValidationException::withMessages([
+                'customer_pacchetto_id' => 'Il pacchetto selezionato non appartiene al cliente.',
+            ]);
+        }
+
+        $utilizzati = $acquisto->works()
+            ->where('status_lavoro', '!=', 'Lavoro Annullato')
+            ->when($work, fn ($q) => $q->where('id', '!=', $work->id))
+            ->count();
+
+        if ($utilizzati >= $acquisto->viaggi_acquistati) {
+            throw ValidationException::withMessages([
+                'customer_pacchetto_id' => 'Il pacchetto selezionato non ha più viaggi disponibili.',
+            ]);
+        }
+
+        return $acquisto->id;
     }
 
     public function createServizi()
@@ -153,6 +204,7 @@ class WorkController extends Controller
             'prezzo_materiale' => 'nullable|numeric|min:0',
             'quantita_materiale' => 'nullable|numeric|min:0',
             'iva_applicata' => 'nullable|boolean',
+            'customer_pacchetto_id' => 'nullable|exists:customer_pacchetti,id',
             // Altri campi vanno validati secondo la logica della app
         ]);
 
@@ -191,13 +243,19 @@ class WorkController extends Controller
             'warehouse_destinazione_id' => $request->nome_destinazione === 'cantiere' ? ($request->warehouse_id ?: null) : null,
         ];
 
-        $work = Work::create(array_merge(
-            $request->all(),
-            $dataMateriale,
-            ['data_esecuzione' => $dataEsecuzione],
-            ['iva_applicata' => $request->boolean('iva_applicata')],
-            $dataDestinazione
-        ));
+        DB::transaction(function () use ($request, $dataMateriale, $dataEsecuzione, $dataDestinazione) {
+            $pacchettoId = $this->pacchettoDaScalare($request);
+
+            Work::create(array_merge(
+                $request->all(),
+                $dataMateriale,
+                ['data_esecuzione' => $dataEsecuzione],
+                ['iva_applicata' => $request->boolean('iva_applicata')],
+                $dataDestinazione,
+                ['customer_pacchetto_id' => $pacchettoId],
+                $pacchettoId ? ['costo_lavoro' => 0] : []
+            ));
+        });
 
         return redirect()->route('works.index')
             ->with('success', 'Work creato con successo.');
@@ -293,8 +351,10 @@ class WorkController extends Controller
         $warehouses = Warehouse::all();
         $workers = Worker::orderBy('cognome_worker')->get();
         $work->load('workers');
+        $acquistiPacchetti = $this->acquistiPacchettiPerCliente($work);
+        $selectedPacchetto = $work->customer_pacchetto_id;
 
-        return view('works.edit', compact('work', 'customers', 'materials', 'warehouses', 'workers'));
+        return view('works.edit', compact('work', 'customers', 'materials', 'warehouses', 'workers', 'acquistiPacchetti', 'selectedPacchetto'));
     }
 
     public function update(Request $request, Work $work)
@@ -314,6 +374,7 @@ class WorkController extends Controller
             'quantita_materiale' => 'nullable|numeric|min:0',
             'iva_applicata' => 'nullable|boolean',
             'worker_id' => 'nullable|exists:workers,id',
+            'customer_pacchetto_id' => 'nullable|exists:customer_pacchetti,id',
         ]);
 
         if ($request->materiale_option == 'registrato') {
@@ -345,13 +406,19 @@ class WorkController extends Controller
             'warehouse_destinazione_id' => $request->nome_destinazione === 'cantiere' ? ($request->warehouse_id ?: null) : null,
         ];
 
-        $work->update(array_merge(
-            $request->all(),
-            $dataMateriale,
-            ['data_esecuzione' => $dataEsecuzione],
-            ['iva_applicata' => $request->boolean('iva_applicata')],
-            $dataDestinazione
-        ));
+        DB::transaction(function () use ($request, $work, $dataMateriale, $dataEsecuzione, $dataDestinazione) {
+            $pacchettoId = $this->pacchettoDaScalare($request, $work);
+
+            $work->update(array_merge(
+                $request->all(),
+                $dataMateriale,
+                ['data_esecuzione' => $dataEsecuzione],
+                ['iva_applicata' => $request->boolean('iva_applicata')],
+                $dataDestinazione,
+                ['customer_pacchetto_id' => $pacchettoId],
+                $pacchettoId ? ['costo_lavoro' => 0] : []
+            ));
+        });
 
         if ($request->filled('worker_id')) {
             $work->workers()->sync([$request->worker_id]);
@@ -387,6 +454,16 @@ class WorkController extends Controller
         $request->validate([
             'status_lavoro' => 'required|in:' . implode(',', Work::STATUSES),
         ]);
+
+        // Riattivare un lavoro annullato riconsuma un viaggio del pacchetto
+        $riattivaPacchetto = $work->customerPacchetto
+            && $work->status_lavoro === 'Lavoro Annullato'
+            && $request->status_lavoro !== 'Lavoro Annullato';
+
+        if ($riattivaPacchetto && $work->customerPacchetto->residuo === 0) {
+            return redirect()->route('works.show', $work->id)
+                ->with('error', 'Impossibile riattivare: il pacchetto collegato non ha più viaggi disponibili.');
+        }
 
         $work->update(['status_lavoro' => $request->status_lavoro]);
 

@@ -22,4 +22,15 @@ class Customer extends Model
         'longitude_customer',
         'note',
     ];
+
+    // Pacchetti viaggi acquistati
+    public function pacchetti()
+    {
+        return $this->hasMany(CustomerPacchetto::class);
+    }
+
+    public function getDisplayNameAttribute(): ?string
+    {
+        return $this->customer_type === 'fisica' ? $this->full_name : $this->ragione_sociale;
+    }
 }

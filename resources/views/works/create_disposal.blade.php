@@ -40,7 +40,11 @@
               </option>
             @endforeach
           </select>
-        </div>        <!-- Data Esecuzione Lavoro -->
+        </div>
+
+        @include('works.partials.pacchetto')
+
+        <!-- Data Esecuzione Lavoro -->
         <div class="mb-3">
           <label for="data_esecuzione" class="form-label">Data Esecuzione Lavoro</label>
           <div class="italian-date-input">
