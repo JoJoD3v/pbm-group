@@ -24,3 +24,5 @@ yarn-error.log
 /.github
 boost.json
 AGENTS.md
+/.claude-flow
+/.swarm
