@@ -24,7 +24,7 @@
               <th>Nome Discarica</th>
               <th>Indirizzo</th>
               <th>Materiali Accettati</th>
-              <th>EER Materiali</th>
+              <th>CER Materiali</th>
               <th>Distanza (km)</th>
               <th>Azioni</th>
             </tr>

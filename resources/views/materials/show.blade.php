@@ -14,7 +14,7 @@
           <p>{{ $material->name }}</p>
         </div>
         <div class="col-md-4">
-          <strong>EER Code:</strong>
+          <strong>Codice CER:</strong>
           <p>{{ $material->eer_code ?? 'N/D' }}</p>
         </div>
         <div class="col-md-4">

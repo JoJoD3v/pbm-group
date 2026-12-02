@@ -9,6 +9,9 @@
                     <a href="{{ route('worker.ricevute.create', $work->id) }}" class="btn btn-success">
                         <i class="bi bi-receipt"></i> Crea Ricevuta
                     </a>
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#incassoLavoroModal">
+                        <i class="bi bi-cash-coin"></i> Incasso Lavoro
+                    </button>
                     <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#spesaLavoroModal">
                         <i class="bi bi-currency-euro"></i> Spesa Lavoro
                     </button>
@@ -39,6 +42,11 @@
         @if(session('error'))
             <div class="alert alert-danger">
                 {{ session('error') }}
+            </div>
+        @endif
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
             </div>
         @endif
 
@@ -114,7 +122,7 @@
                                     <td>{{ $work->materiale }}</td>
                                 </tr>
                                 <tr>
-                                    <th>Codice EER:</th>
+                                    <th>Codice CER:</th>
                                     <td>{{ $work->codice_eer ?? 'N/A' }}</td>
                                 </tr>
                                 @if($work->note)
@@ -162,7 +170,7 @@
                                 @if($work->customer->partita_iva)
                                 <tr>
                                     <th>Partita IVA:</th>
-                                    <td>{{ $work->customer->partita_iva }}</td>
+                                    <td><strong>{{ $work->customer->partita_iva }}</strong></td>
                                 </tr>
                                 @endif
                                 <tr>
@@ -208,22 +216,7 @@
                         @if($work->tipo_lavoro === 'Servizi')
                             {{-- ponytail: per Servizi l'indirizzo intervento non ha deposito/cantiere --}}
                         @elseif($work->nome_destinazione === 'deposito' && $work->deposit)
-                            <p>
-                                <strong>Discarica:</strong>
-                                {{ $work->deposit->name }}
-                            </p>
-                            @if($work->deposit->n_aut_comunicazione)
-                                <p><strong>N. Aut. Comunicazione:</strong> {{ $work->deposit->n_aut_comunicazione }}</p>
-                            @endif
-                            @if($work->deposit->numero_iscrizione_albo)
-                                <p><strong>Numero Iscrizione Albo:</strong> {{ $work->deposit->numero_iscrizione_albo }}</p>
-                            @endif
-                            @if($work->deposit->tipo)
-                                <p><strong>Tipo:</strong> {{ $work->deposit->tipo }}</p>
-                            @endif
-                            @if($work->deposit->destinazione)
-                                <p><strong>Destinazione:</strong> {{ $work->deposit->destinazione }}</p>
-                            @endif
+                            @include('works.partials.discarica', ['deposit' => $work->deposit])
                         @elseif($work->nome_destinazione === 'cantiere' && $work->warehouseDestinazione)
                             <p>
                                 <strong>Cantiere:</strong>
@@ -279,6 +272,44 @@
     @endif
 
 @if($work->workers->contains($worker->id))
+<!-- Modal Incasso Lavoro -->
+<div class="modal fade" id="incassoLavoroModal" tabindex="-1" aria-labelledby="incassoLavoroModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="incassoLavoroModalLabel">
+                    <i class="bi bi-cash-coin"></i> Incasso Lavoro
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Chiudi"></button>
+            </div>
+            <form action="{{ route('worker.jobs.incasso.store', $work->id) }}" method="POST">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="importo_incasso" class="form-label">Somma incassata (€) <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">€</span>
+                            <input type="number" class="form-control" id="importo_incasso" name="importo" step="0.01" min="0.01" value="{{ $work->costo_lavoro > 0 ? number_format($work->costo_lavoro, 2, '.', '') : '' }}" required>
+                        </div>
+                        <small class="text-muted">Entra nel tuo Fondo Cassa (contanti).</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="causale_incasso" class="form-label">Causale <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="causale_incasso" name="causale" maxlength="255" value="Incasso lavoro" required>
+                        <small class="text-muted">Verrà aggiunto automaticamente: Lavoro #{{ $work->id }} ({{ $work->customer ? ($work->customer->ragione_sociale ?? $work->customer->full_name) : '' }})</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-save"></i> Registra Incasso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Spesa Lavoro -->
 <div class="modal fade" id="spesaLavoroModal" tabindex="-1" aria-labelledby="spesaLavoroModalLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -292,10 +323,6 @@
             <form action="{{ route('worker.jobs.spesa.store', $work->id) }}" method="POST" id="spesaLavoroForm">
                 @csrf
                 <div class="modal-body">
-                    @if(session('success'))
-                        <div class="alert alert-success">{{ session('success') }}</div>
-                    @endif
-
                     <div class="mb-3">
                         <label for="metodo_pagamento_spesa" class="form-label">Fonte <span class="text-danger">*</span></label>
                         <select class="form-select" id="metodo_pagamento_spesa" name="metodo_pagamento" required>

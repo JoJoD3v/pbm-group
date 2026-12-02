@@ -176,6 +176,16 @@ class WorkerJobController extends Controller
                     ->with('error', 'Puoi assumere solo lavori con data di esecuzione odierna.');
             }
 
+            // Blocca se il worker ha gia' un lavoro di oggi in corso
+            $haLavoroInCorso = $worker->works()
+                ->whereIn('status_lavoro', ['Preso in Carico', 'Lavoro Iniziato'])
+                ->whereBetween('data_esecuzione', [$todayStart, $todayEnd])
+                ->exists();
+            if ($haLavoroInCorso) {
+                return redirect()->route('worker.jobs')
+                    ->with('error', 'Hai già un lavoro in corso: completalo o annullalo prima di prenderne un altro.');
+            }
+
             // Assegna il lavoro al worker
             $work->workers()->attach($worker->id);
             $work->status_lavoro = 'Preso in Carico';

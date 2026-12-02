@@ -120,6 +120,9 @@ use Illuminate\Support\Str;
                 <div class="col-md-6">
                   <strong>Nome Destinazione:</strong>
                   <p>{{ $work->nome_destinazione }}</p>
+                  @if($work->nome_destinazione === 'deposito' && $work->deposit)
+                    @include('works.partials.discarica', ['deposit' => $work->deposit])
+                  @endif
                 </div>
                 <div class="col-md-6">
                   <strong>Status Lavoro:</strong>

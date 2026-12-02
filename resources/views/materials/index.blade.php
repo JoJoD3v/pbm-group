@@ -22,7 +22,7 @@
           <thead class="thead-light">
             <tr>
               <th>Nome</th>
-              <th>EER Code</th>
+              <th>Codice CER</th>
               <th>Prezzo</th>
               <th>Azioni</th>
             </tr>

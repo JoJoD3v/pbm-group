@@ -21,7 +21,7 @@
           <input type="text" name="name" id="name" class="form-control" required>
       </div>
       <div class="mb-3">
-          <label for="eer_code" class="form-label">EER Code</label>
+          <label for="eer_code" class="form-label">Codice CER</label>
           <input type="text" name="eer_code" id="eer_code" class="form-control">
       </div>
       <div class="mb-3">

@@ -208,7 +208,7 @@
                             Materiale: {{ $work->materiale }}<br>
                         @endif
                         @if($work->codice_eer)
-                            Codice EER: {{ $work->codice_eer }}<br>
+                            Codice CER: {{ $work->codice_eer }}<br>
                         @endif
                         @if($work->modalita_pagamento)
                             Pagamento: {{ $work->modalita_pagamento }}

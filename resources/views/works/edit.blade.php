@@ -118,7 +118,7 @@
             @endforeach
           </select>
           <div class="mt-2">
-            <label for="codice_eer" class="form-label">Codice EER</label>
+            <label for="codice_eer" class="form-label">Codice CER</label>
             <input type="text" name="codice_eer" id="codice_eer" class="form-control" value="{{ old('codice_eer', $work->codice_eer) }}" readonly>
           </div>
           <div class="row mt-3">
@@ -170,10 +170,11 @@
         <!-- Nome Destinazione: select -->
         <div class="mb-3">
           <label for="nome_destinazione_option" class="form-label">Nome Destinazione</label>
-          <select name="nome_destinazione_option" id="nome_destinazione_option" class="form-select" required>
+          <select name="nome_destinazione_option" id="nome_destinazione_option" class="form-select" {{ $work->tipo_lavoro === 'Servizi' ? '' : 'required' }}>
             <option value="">Seleziona Opzione</option>
             <option value="cliente" {{ $work->nome_destinazione=='cliente' ? 'selected' : '' }}>Indirizzo Cliente</option>
             <option value="cantiere" {{ $work->nome_destinazione=='cantiere' ? 'selected' : '' }}>Cantiere</option>
+            <option value="deposito" {{ $work->nome_destinazione=='deposito' ? 'selected' : '' }}>Discarica</option>
             <option value="libero" {{ $work->nome_destinazione=='libero' ? 'selected' : '' }}>Indirizzo Libero</option>
           </select>
         </div>
@@ -201,8 +202,25 @@
                       data-address="{{ $warehouse->indirizzo }}"
                       data-lat="{{ $warehouse->latitudine }}"
                       data-lon="{{ $warehouse->longitudine }}"
-                      {{ (old('warehouse_id', $work->warehouse_id) == $warehouse->id) ? 'selected' : '' }}>
+                      {{ (old('warehouse_id', $work->warehouse_destinazione_id) == $warehouse->id) ? 'selected' : '' }}>
                 {{ $warehouse->nome_sede }}
+              </option>
+            @endforeach
+          </select>
+        </div>
+
+        <!-- Sezione per la scelta della discarica -->
+        <div id="deposito_section" class="mb-3" style="display: none;">
+          <label for="deposit_id" class="form-label">Discarica</label>
+          <select name="deposit_id" id="deposit_id" class="form-select">
+            <option value="">Seleziona Discarica</option>
+            @foreach($deposits as $deposit)
+              <option value="{{ $deposit->id }}"
+                      data-address="{{ $deposit->address }}"
+                      data-lat="{{ $deposit->latitude }}"
+                      data-lon="{{ $deposit->longitude }}"
+                      {{ (old('deposit_id', $work->deposit_id) == $deposit->id) ? 'selected' : '' }}>
+                {{ $deposit->name }}
               </option>
             @endforeach
           </select>
@@ -213,20 +231,18 @@
           <textarea name="note" id="note" class="form-control" rows="3">{{ old('note', $work->note) }}</textarea>
         </div>
 
-        @if($work->workers->isNotEmpty())
         <!-- Dipendente Assegnato -->
         <div class="mb-3">
           <label for="worker_id" class="form-label">Dipendente Assegnato</label>
           <select name="worker_id" id="worker_id" class="form-select">
-            <option value="">Seleziona Dipendente</option>
+            <option value="">Nessun dipendente</option>
             @foreach($workers as $worker)
-              <option value="{{ $worker->id }}" {{ $work->workers->first()->id == $worker->id ? 'selected' : '' }}>
+              <option value="{{ $worker->id }}" {{ old('worker_id', optional($work->workers->first())->id) == $worker->id ? 'selected' : '' }}>
                 {{ $worker->full_name }}
               </option>
             @endforeach
           </select>
         </div>
-        @endif
 
         <button type="submit" class="btn btn-primary">Aggiorna Lavoro</button>
         <a href="{{ route('works.index') }}" class="btn btn-secondary">Indietro</a>
@@ -254,7 +270,7 @@ $(document).ready(function(){
     // Trigger per impostare la visibilità corretta all'avvio
     $('input[name="materiale_option"]:checked').trigger('change');
 
-    // Auto-riempi Codice EER e prezzo per materiale registrato
+    // Auto-riempi Codice CER e prezzo per materiale registrato
     $('#material_id').on('change', function(){
        var selected = $(this).find(':selected');
        var codice = selected.data('codice') || '';
@@ -299,8 +315,12 @@ $(document).ready(function(){
 
     calcolaTotale();
 
+    // Al caricamento non sovrascrivere l'indirizzo salvato (altrimenti il campo required si svuota e il form non parte)
+    var caricamentoIniziale = true;
+
     // Funzione per aggiornare indirizzo e coordinate
     function updateIndirizzo(address, lat, lon){
+        if(caricamentoIniziale) return;
         $('#indirizzo_destinazione').val(address);
         $('#latitude_destinazione').val(lat);
         $('#longitude_destinazione').val(lon);
@@ -310,7 +330,18 @@ $(document).ready(function(){
     $('#nome_destinazione_option').on('change', function(){
         var selected = $(this).val();
         $('#nome_destinazione').val(selected);
-        if(selected === 'cliente'){
+        $('#deposito_section').hide();
+        if(selected === 'deposito'){
+            $('#cantiere_section').hide();
+            $('#deposito_section').show();
+            $('#indirizzo_destinazione').prop('readonly', true);
+            var selectedDeposit = $('#deposit_id option:selected');
+            if(selectedDeposit.val()){
+                updateIndirizzo(selectedDeposit.data('address') || '', selectedDeposit.data('lat') || '', selectedDeposit.data('lon') || '');
+            } else {
+                updateIndirizzo('', '', '');
+            }
+        } else if(selected === 'cliente'){
             $('#cantiere_section').hide();
             $('#indirizzo_destinazione').prop('readonly', true);
             // Aggiorna dall'indirizzo del cliente
@@ -333,12 +364,21 @@ $(document).ready(function(){
             }
         } else if(selected === 'libero'){
             $('#cantiere_section').hide();
-            $('#indirizzo_destinazione').prop('readonly', false).val('');
+            $('#indirizzo_destinazione').prop('readonly', false);
             updateIndirizzo('', '', '');
             initAutocomplete();
         }
     });
     $('#nome_destinazione_option').trigger('change');
+    caricamentoIniziale = false;
+
+    // Aggiornamento automatico se cambia la discarica
+    $('#deposit_id').on('change', function(){
+       if($('#nome_destinazione_option').val() === 'deposito'){
+           var selectedDeposit = $(this).find('option:selected');
+           updateIndirizzo(selectedDeposit.data('address') || '', selectedDeposit.data('lat') || '', selectedDeposit.data('lon') || '');
+       }
+    });
 
     // Aggiornamento automatico se cambia il cliente
     $('#customer_id').on('change', function(){

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Material;
+use App\Models\Work;
 
 class MaterialController extends Controller
 {
@@ -51,9 +52,14 @@ class MaterialController extends Controller
             'name' => 'required|string|max:255'
         ]);
 
-        $material->update($request->all());
+        $material->update($request->only($material->getFillable()));
+
+        // Allinea nome e codice CER sui lavori collegati a questo materiale
+        $aggiornati = Work::where('material_id', $material->id)
+            ->update(['materiale' => $material->name, 'codice_eer' => $material->eer_code]);
+
         return redirect()->route('materials.index')
-                         ->with('success', 'Materiale aggiornato con successo.');
+                         ->with('success', "Materiale aggiornato con successo ({$aggiornati} lavori allineati).");
     }
 
     // Elimina il materiale

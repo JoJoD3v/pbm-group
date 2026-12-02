@@ -1,0 +1,185 @@
+{
+  "entries": {
+    "cmd-1796213913815": {
+      "key": "cmd-1796213913815",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && ls && ls app/Http/Controllers app/Models resources/views && cat routes/web.php | head -200\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:33.815Z",
+      "lastAccessed": "2026-12-02T12:18:33.815Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:33.815Z"
+    },
+    "cmd-1796213918409": {
+      "key": "cmd-1796213918409",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && cat app/Http/Controllers/WorkerJobController.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:38.409Z",
+      "lastAccessed": "2026-12-02T12:18:38.409Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:38.409Z"
+    },
+    "cmd-1796213918492": {
+      "key": "cmd-1796213918492",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 200,400p routes/web.php; ls resources/views/worker resources/views/works resources/views/materials resources/views/deposits; wc -l app/Http/Controllers/WorkerJobController.php app/Http/Controllers/WorkController.php app/Http/Controllers/MaterialController.php resources/views/dashboard.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:38.492Z",
+      "lastAccessed": "2026-12-02T12:18:38.492Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:38.492Z"
+    },
+    "cmd-1796213923046": {
+      "key": "cmd-1796213923046",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && ls resources/views/worker/jobs && wc -l resources/views/worker/jobs/* && cat resources/views/worker/jobs/show.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:43.046Z",
+      "lastAccessed": "2026-12-02T12:18:43.046Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:43.046Z"
+    },
+    "cmd-1796213926180": {
+      "key": "cmd-1796213926180",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && cat resources/views/dashboard.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:46.180Z",
+      "lastAccessed": "2026-12-02T12:18:46.180Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:46.180Z"
+    },
+    "cmd-1796213933175": {
+      "key": "cmd-1796213933175",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && cat app/Models/Deposit.php app/Models/Material.php app/Http/Controllers/MaterialController.php resources/views/materials/edit.blade.php resources/views/materials/create.blade.php; grep -n \\\"status_lavoro\\\\|Concluso\\\" app/Models/Work.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:18:53.175Z",
+      "lastAccessed": "2026-12-02T12:18:53.175Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:18:53.175Z"
+    },
+    "cmd-1796213941327": {
+      "key": "cmd-1796213941327",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 300,473p app/Http/Controllers/WorkController.php; grep -n \\\"worker\\\" resources/views/works/edit.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:19:01.327Z",
+      "lastAccessed": "2026-12-02T12:19:01.327Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:19:01.327Z"
+    },
+    "cmd-1796213944193": {
+      "key": "cmd-1796213944193",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 1,60p resources/views/works/edit.blade.php; sed -n 140,320p resources/views/works/edit.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:19:04.193Z",
+      "lastAccessed": "2026-12-02T12:19:04.193Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:19:04.193Z"
+    },
+    "cmd-1796213952203": {
+      "key": "cmd-1796213952203",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 60,140p resources/views/works/edit.blade.php; sed -n 320,420p resources/views/works/edit.blade.php; cat .env 2>/dev/null | grep -i \\\"^DB_\\\\|APP_URL\\\"\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:19:12.203Z",
+      "lastAccessed": "2026-12-02T12:19:12.203Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:19:12.203Z"
+    },
+    "cmd-1796213990074": {
+      "key": "cmd-1796213990074",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && grep -E \\\"^(DB_CONNECTION|DB_DATABASE|APP_URL)\\\" .env; php artisan tinker --execute=\\\"echo App\\\\Models\\\\Work::count().' '.App\\\\Models\\\\Work::select('tipo_lavoro','nome_destinazione')->get()->groupBy(fn(\\\\$w)=>\\\\$w->tipo_lavoro.'|'.\\\\$w->nome_destinazione)->map->count()->toJson();\\\" 2>&1 | tail -3\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:19:50.074Z",
+      "lastAccessed": "2026-12-02T12:19:50.074Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:19:50.074Z"
+    },
+    "cmd-1796213993900": {
+      "key": "cmd-1796213993900",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && grep -n \\\"deposit\\\\|nome_destinazione\\\" resources/views/works/create_disposal.blade.php | head -60; grep -n \\\"deposit\\\" app/Http/Controllers/WorkController.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:19:53.900Z",
+      "lastAccessed": "2026-12-02T12:19:53.900Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:19:53.900Z"
+    },
+    "cmd-1796214004299": {
+      "key": "cmd-1796214004299",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 420,480p resources/views/works/edit.blade.php; sed -n 205,230p resources/views/works/create_disposal.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:20:04.299Z",
+      "lastAccessed": "2026-12-02T12:20:04.299Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:20:04.299Z"
+    },
+    "cmd-1796214047609": {
+      "key": "cmd-1796214047609",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && grep -n \\\"function works\\\" -A5 app/Models/Worker.php; grep -n \\\"assumi\\\\|error\\\\|success\\\" resources/views/worker/jobs/index.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:20:47.609Z",
+      "lastAccessed": "2026-12-02T12:20:47.609Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:20:47.609Z"
+    },
+    "cmd-1796214052654": {
+      "key": "cmd-1796214052654",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && grep -n \\\"deposit\\\" resources/views/works/show.blade.php; grep -n \\\"piva\\\\|data_scadenza\\\" resources/views/deposits/show.blade.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:20:52.654Z",
+      "lastAccessed": "2026-12-02T12:20:52.654Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:20:52.654Z"
+    },
+    "cmd-1796214055678": {
+      "key": "cmd-1796214055678",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 60,200p resources/views/works/show.blade.php; grep -n \\\"function deposit\\\" -A3 app/Models/Work.php\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:20:55.678Z",
+      "lastAccessed": "2026-12-02T12:20:55.678Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:20:55.678Z"
+    },
+    "cmd-1796214115227": {
+      "key": "cmd-1796214115227",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && grep -n \\\"material_id\\\" app/Models/Work.php database/migrations/*.php | head -5; sed -i 's/>EER Code</>Codice CER</g; s/EER Code:/Codice CER:/g; s/>Codice EER</>Codice CER</g; s/Codice EER:/Codice CER:/g; s/>EER Materiali</>CER Materiali</g; s/Auto-riempi Codice EER/Auto-riempi Codice CER/g' resources/views/materials/*.blade.php resources/views/works/*.blade.php resources/views/deposits/index.blade.php resources/views/pdf/receipt.blade.php && grep -rn \\\"EER\\\" resources/views\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:21:55.227Z",
+      "lastAccessed": "2026-12-02T12:21:55.227Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:21:55.227Z"
+    },
+    "cmd-1796214154105": {
+      "key": "cmd-1796214154105",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && sed -n 55,105p app/Http/Controllers/WorkAssignmentController.php; sed -n 1,20p app/Http/Controllers/WorkController.php | grep use\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:22:34.105Z",
+      "lastAccessed": "2026-12-02T12:22:34.105Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:22:34.105Z"
+    },
+    "cmd-1796214172387": {
+      "key": "cmd-1796214172387",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && python - <<'EOF'\\np='app/Http/Controllers/WorkController.php'\\ns=open(p,encoding='utf-8').read()\\ns=s.replace(\\\"\\\"\\\"        $workers = Worker::orderBy('cognome_worker')->get();\\n        $work->load('workers');\\\"\\\"\\\",\\\"\\\"\\\"        $workers = Worker::orderBy('cognome_worker')->get();\\n        $deposits = Deposit::orderBy('name')->get();\\n        $work->load('workers');\\\"\\\"\\\",1)\\ns=s.replace(\\\"compact('work', 'customers', 'materials', 'warehouses', 'workers', 'acquistiPacchetti', 'selectedPacchetto')\\\",\\\"compact('work', 'customers', 'materials', 'warehouses', 'workers', 'deposits', 'acquistiPacchetti', 'selectedPacchetto')\\\",1)\\nold=\\\"\\\"\\\"            'nome_destinazione' => 'required|string|max:255',\\n            'indirizzo_destinazione' => 'required|string|max:255',\\n            'data_esecuzione' => 'nullable|date',\\n            'costo_lavoro' => 'nullable|numeric',\\n            'modalita_pagamento' => 'nullable|string|max:255',\\n            'prezzo_materiale' => 'nullable|numeric|min:0',\\n            'quantita_materiale' => 'nullable|numeric|min:0',\\n            'iva_applicata' => 'nullable|boolean',\\n            'worker_id' => 'nullable|exists:workers,id',\\\"\\\"\\\"\\nassert s.count(old)==1\\ns=s.replace(old,old.replace(\\\"'nome_destinazione' => 'required|string|max:255'\\\",\\\"'nome_destinazione' => ($work->tipo_lavoro === 'Servizi' ? 'nullable' : 'required').'|string|max:255'\\\"))\\nold2=\\\"\\\"\\\"        if ($request->filled('worker_id')) {\\n            $work->workers()->sync([$request->worker_id]);\\n        }\\n\\\"\\\"\\\"\\nassert s.count(old2)==1\\ns=s.replace(old2,\\\"\\\"\\\"        // Cambio/rimozione dipendente (stessa logica stati di WorkAssignmentController)\\n        $workerAttuale = optional($work->workers()->first())->id;\\n        $workerNuovo = $request->filled('worker_id') ? (int) $request->worker_id : null;\\n        if ($workerNuovo !== $workerAttuale) {\\n            $work->workers()->sync($workerNuovo ? [$workerNuovo] : []);\\n            if (! $workerNuovo) {\\n                …[truncated]\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:22:52.387Z",
+      "lastAccessed": "2026-12-02T12:22:52.387Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:22:52.387Z"
+    },
+    "cmd-1796214207648": {
+      "key": "cmd-1796214207648",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && ls tests/Feature; php artisan test 2>&1 | tail -15\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:23:27.648Z",
+      "lastAccessed": "2026-12-02T12:23:27.648Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:23:27.648Z"
+    },
+    "cmd-1796214211519": {
+      "key": "cmd-1796214211519",
+      "value": "{\"command\":\"cd \\\"c:/Users/user/Desktop/Lavori/pbm-group-gestionale/pbm-group\\\" && git status --short && git diff --stat\",\"exitCode\":0,\"success\":true}",
+      "namespace": "commands",
+      "storedAt": "2026-12-02T12:23:31.519Z",
+      "lastAccessed": "2026-12-02T12:23:31.519Z",
+      "accessCount": 0,
+      "expiresAt": "2027-01-01T12:23:31.519Z"
+    }
+  },
+  "version": "3.0.0"
+}

@@ -117,7 +117,7 @@
             @endforeach
           </select>
           <div class="mt-2">
-            <label for="codice_eer" class="form-label">Codice EER</label>
+            <label for="codice_eer" class="form-label">Codice CER</label>
             <input type="text" name="codice_eer" id="codice_eer" class="form-control" readonly>
           </div>
           <div class="row mt-3">
@@ -238,7 +238,7 @@ $(document).ready(function(){
         }
     });
 
-    // Auto-riempi Codice EER e prezzo quando si seleziona un materiale registrato
+    // Auto-riempi Codice CER e prezzo quando si seleziona un materiale registrato
     $('#material_id').on('change', function(){
        var selected = $(this).find(':selected');
        var codice = selected.data('codice') || '';

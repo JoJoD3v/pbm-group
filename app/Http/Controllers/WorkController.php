@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appaltatore;
 use App\Models\Customer;
 use App\Models\CustomerPacchetto;
+use App\Models\Deposit;
 use App\Models\Material;
 use App\Models\Service;
 use App\Models\Warehouse;
@@ -350,11 +351,12 @@ class WorkController extends Controller
         $materials = Material::all();
         $warehouses = Warehouse::all();
         $workers = Worker::orderBy('cognome_worker')->get();
+        $deposits = Deposit::orderBy('name')->get();
         $work->load('workers');
         $acquistiPacchetti = $this->acquistiPacchettiPerCliente($work);
         $selectedPacchetto = $work->customer_pacchetto_id;
 
-        return view('works.edit', compact('work', 'customers', 'materials', 'warehouses', 'workers', 'acquistiPacchetti', 'selectedPacchetto'));
+        return view('works.edit', compact('work', 'customers', 'materials', 'warehouses', 'workers', 'deposits', 'acquistiPacchetti', 'selectedPacchetto'));
     }
 
     public function update(Request $request, Work $work)
@@ -365,7 +367,7 @@ class WorkController extends Controller
             'customer_id' => 'required|exists:customers,id',
             'nome_partenza' => 'nullable|string|max:255',
             'indirizzo_partenza' => 'nullable|string|max:255',
-            'nome_destinazione' => 'required|string|max:255',
+            'nome_destinazione' => ($work->tipo_lavoro === 'Servizi' ? 'nullable' : 'required').'|string|max:255',
             'indirizzo_destinazione' => 'required|string|max:255',
             'data_esecuzione' => 'nullable|date',
             'costo_lavoro' => 'nullable|numeric',
@@ -420,8 +422,16 @@ class WorkController extends Controller
             ));
         });
 
-        if ($request->filled('worker_id')) {
-            $work->workers()->sync([$request->worker_id]);
+        // Cambio/rimozione dipendente (stessa logica stati di WorkAssignmentController)
+        $workerAttuale = optional($work->workers()->first())->id;
+        $workerNuovo = $request->filled('worker_id') ? (int) $request->worker_id : null;
+        if ($workerNuovo !== $workerAttuale) {
+            $work->workers()->sync($workerNuovo ? [$workerNuovo] : []);
+            if (! $workerNuovo) {
+                $work->update(['status_lavoro' => 'In Sospeso']);
+            } elseif (! $workerAttuale && $work->status_lavoro !== 'Lavoro Completato') {
+                $work->update(['status_lavoro' => 'Preso in Carico']);
+            }
         }
 
         return redirect()->route('works.index')
