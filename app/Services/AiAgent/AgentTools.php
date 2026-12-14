@@ -92,7 +92,8 @@ class AgentTools
     {
         $sql = rtrim(trim($sql), "; \n\r\t");
         // Le stringhe letterali non contano per i controlli (es. un cliente chiamato "Update Srl")
-        $scan = preg_replace(["/'(?:[^'\\\\]|\\\\.|'')*'/s", '/"(?:[^"\\\\]|\\\\.|"")*"/s'], "''", $sql);
+        // Solo apici singoli: i doppi apici possono essere identificatori (SQLite, ANSI_QUOTES)
+        $scan = preg_replace("/'(?:[^'\\\\]|\\\\.|'')*'/s", "''", $sql);
 
         $fail = fn (string $why) => throw new InvalidArgumentException("Query rifiutata: $why");
 
