@@ -406,3 +406,18 @@ body {
     padding-bottom: 1.5rem;
   }
 }
+
+/* Sidebar: logo in alto e logout in basso restano fermi, scorrono solo le voci di menu */
+@media (min-width: 768px) {
+  #wrapper > .sidebar .sidebar-brand {
+    position: sticky; top: 0; z-index: 2; flex-shrink: 0;
+  }
+  #wrapper > .sidebar .sidebar-logout {
+    position: sticky; bottom: 0; z-index: 2;
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+    padding: .75rem 0;
+    background-color: var(--marrone-scuro);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}

@@ -43,7 +43,7 @@
   <!-- Divider -->
   <hr class="sidebar-divider d-none d-md-block">
 
-  <li class="nav-item mt-3">
+  <li class="nav-item mt-3 sidebar-logout">
     <form method="POST" action="{{ route('logout') }}" class="px-3">
       @csrf
       <button type="submit" class="btn btn-danger btn-block d-flex align-items-center justify-content-center">
