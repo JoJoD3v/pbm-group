@@ -112,11 +112,12 @@ Route::resource('pacchetti-acquisti', CustomerPacchettoController::class)->excep
 
 use App\Http\Controllers\AppaltatoreController;
 
-Route::resource('appaltatori', AppaltatoreController::class)->middleware(['auth', 'admin']);
+Route::resource('appaltatori', AppaltatoreController::class)
+    ->parameters(['appaltatori' => 'appaltatore'])->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\WarehouseController;
 
-Route::resource('warehouses', WarehouseController::class)->middleware(['auth', 'admin']);
+Route::resource('warehouses', WarehouseController::class)->except('show')->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\WorkController;
 
