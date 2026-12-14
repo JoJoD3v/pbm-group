@@ -28,7 +28,6 @@ CREATE TABLE `ai_actions` (
 -- GRANT SELECT ON `NOME_DB`.`vehicles` TO 'pbm_agent_ro'@'localhost';
 -- GRANT SELECT ON `NOME_DB`.`customers` TO 'pbm_agent_ro'@'localhost';
 -- GRANT SELECT ON `NOME_DB`.`warehouses` TO 'pbm_agent_ro'@'localhost';
--- GRANT SELECT ON `NOME_DB`.`credit_cards` TO 'pbm_agent_ro'@'localhost';
 -- GRANT SELECT ON `NOME_DB`.`services` TO 'pbm_agent_ro'@'localhost';
 -- GRANT SELECT ON `NOME_DB`.`appaltatori` TO 'pbm_agent_ro'@'localhost';
 -- GRANT SELECT ON `NOME_DB`.`pezzi_bordero` TO 'pbm_agent_ro'@'localhost';

@@ -24,6 +24,7 @@ class AgentTools
     public const BLOCKED_TABLES = [
         'users', 'sessions', 'password_reset_tokens', 'cache', 'cache_locks',
         'jobs', 'job_batches', 'failed_jobs', 'migrations',
+        'credit_cards', 'ai_actions',
     ];
 
     public const MAX_ROWS = 200;
@@ -53,8 +54,14 @@ class AgentTools
     public function query(string $sql): string
     {
         $wrapped = self::guardSql($sql);
-        $conn = DB::connection(config('services.anthropic.db_connection') ?: null);
+        $connName = config('services.anthropic.db_connection') ?: null;
+        $conn = DB::connection($connName);
         $mysql = in_array($conn->getDriverName(), ['mysql', 'mariadb']);
+
+        // Su MySQL il controllo vero sono i GRANT dell'utente read-only: senza, niente letture
+        if ($mysql && $connName === null) {
+            throw new InvalidArgumentException('Lettura DB disabilitata: configura AI_AGENT_DB_CONNECTION=mysql_readonly.');
+        }
 
         if ($mysql) {
             // Difesa in profondità oltre all'utente MySQL in sola lettura
@@ -91,6 +98,10 @@ class AgentTools
 
         if ($sql === '') {
             $fail('vuota.');
+        }
+        // Le regole di escape dei letterali cambiano tra driver/sql_mode: niente backslash
+        if (str_contains($sql, '\\')) {
+            $fail('backslash non ammesso.');
         }
         if (! preg_match('/^(select|with)\b/i', $scan)) {
             $fail('sono ammesse solo SELECT (o WITH ... SELECT).');
