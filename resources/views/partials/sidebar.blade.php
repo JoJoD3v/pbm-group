@@ -181,7 +181,7 @@
     <li class="nav-item">
       <a class="nav-link" href="{{ route('admin.ai-agent.index') }}">
         <i class="bi bi-robot"></i>
-        <span>Agente IA</span>
+        <span>Teppy (agente AI)</span>
       </a>
     </li>
     @endif

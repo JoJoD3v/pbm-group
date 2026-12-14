@@ -6,6 +6,13 @@
   
     <!-- Informazioni utente -->
     <ul class="navbar-nav ml-auto">
+      @if(Auth::user()->role === 'sviluppatore')
+      <li class="nav-item d-flex align-items-center mr-2">
+        <a class="btn btn-sm btn-primary" href="{{ route('admin.ai-agent.index') }}" title="Teppy, l'agente AI di Tep SRL">
+          <i class="bi bi-robot"></i> <span class="d-none d-sm-inline">Teppy</span>
+        </a>
+      </li>
+      @endif
       <li class="nav-item dropdown no-arrow">
         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">
           <span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::user()->first_name }}</span>

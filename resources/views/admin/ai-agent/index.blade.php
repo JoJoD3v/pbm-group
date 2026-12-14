@@ -2,12 +2,12 @@
 
 @section('content')
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-robot"></i> Agente IA</h1>
+    <h1 class="h3 mb-0 text-gray-800"><i class="bi bi-robot"></i> Teppy <small class="text-muted h6">l'agente AI di Tep SRL</small></h1>
     <button type="button" id="ai-reset" class="btn btn-outline-secondary btn-sm">Nuova conversazione</button>
 </div>
 
 @unless($configured)
-    <div class="alert alert-warning">ANTHROPIC_API_KEY non configurata nel file .env: l'agente non può rispondere.</div>
+    <div class="alert alert-warning">ANTHROPIC_API_KEY non configurata nel file .env: Teppy non può rispondere.</div>
 @endunless
 
 <div class="card shadow mb-4">
