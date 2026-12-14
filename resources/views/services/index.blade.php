@@ -30,7 +30,7 @@
                 <td>{{ $service->nome_servizio }}</td>
                 <td>
                   @if($service->prezzo_servizio !== null)
-                    € {{ number_format($service->prezzo_servizio, 2, ',', '.') }}
+                    € {{ number_format($service->prezzo_servizio ?? 0, 2, ',', '.') }}
                   @else
                     <span class="text-muted">N/D</span>
                   @endif

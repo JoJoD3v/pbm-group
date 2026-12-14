@@ -25,7 +25,7 @@
           <strong>Prezzo Servizio</strong>
           <p>
             @if($service->prezzo_servizio !== null)
-              € {{ number_format($service->prezzo_servizio, 2, ',', '.') }}
+              € {{ number_format($service->prezzo_servizio ?? 0, 2, ',', '.') }}
             @else
               <span class="text-muted">Non definito</span>
             @endif

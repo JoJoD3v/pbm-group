@@ -119,7 +119,7 @@
                 <option value="">Seleziona Servizio</option>
                 @foreach($services as $service)
                   <option value="{{ $service->id }}" data-prezzo="{{ $service->prezzo_servizio }}">
-                    {{ $service->nome_servizio }} (€{{ number_format($service->prezzo_servizio, 2) }})
+                    {{ $service->nome_servizio }} (€{{ number_format($service->prezzo_servizio ?? 0, 2) }})
                   </option>
                 @endforeach
               </select>
