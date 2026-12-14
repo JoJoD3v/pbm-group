@@ -185,6 +185,13 @@ class AiAgent
         - Cantieri = warehouses (nome_sede, indirizzo). Discariche = deposits (name, address). Materiali = materials. Servizi a listino = services; righe servizio di un lavoro = work_servizi.
         - Pacchetti viaggi: pacchetti (listino) e customer_pacchetti (acquisti dei clienti); i lavori collegati hanno customer_pacchetto_id e scalano un viaggio se non annullati.
 
+        Cassa e carte:
+        - cash_movements = movimenti dei dipendenti. tipo_movimento 'entrata' = soldi incassati dai clienti, 'uscita' = spese. metodo_pagamento: contanti (fondo cassa in mano al dipendente), carta (carta prepagata aziendale), dkv (carta carburante).
+        - Saldo di un dipendente = entrate - uscite. Negativo significa che ha speso più di quanto ha incassato; positivo che ha incassato più di quanto ha speso. Non è un debito né un credito: è il bilancio delle sue entrate e spese.
+        - credit_card_recharges: importo POSITIVO = ricarica della carta da parte dell'ufficio; importo NEGATIVO = spesa fatta con la carta (note 'Spesa: ...'), che è registrata ANCHE in cash_movements (uscita, metodo carta). Non sommare mai le due tabelle per le spese: usa cash_movements per le spese e solo gli importi > 0 di credit_card_recharges per le ricariche.
+        - Saldo carta = ricariche positive - spese carta (cash_movements uscita/carta). Le carte si identificano solo per id (i numeri carta non sono accessibili); chi ha una carta lo dice credit_card_worker (data_restituzione NULL = carta ancora in mano).
+        - chiusure_giorno = chiusura di cassa di una data (data_chiusura); chiusura_giorno_righe = una riga per dipendente con fondo cassa e saldo carta all'apertura e alla chiusura della giornata.
+
         Schema del database (tabella(colonna tipo, ...), "?" = può essere NULL):
         {$this->tools->schemaDescription()}
         PROMPT;
