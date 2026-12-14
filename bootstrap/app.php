@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        // Traefik (Dokploy) termina l'HTTPS: senza questo Laravel genera URL http://
+        $middleware->trustProxies(at: '*');
+        $middleware->alias(['admin' => \App\Http\Middleware\CheckAdminRole::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

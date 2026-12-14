@@ -11,8 +11,8 @@ Route::get('/', function () {
 
 use App\Http\Controllers\UserRegistrationController;
 
-Route::get('/register', [UserRegistrationController::class, 'showRegistrationForm'])->name('register.form');
-Route::post('/register', [UserRegistrationController::class, 'register'])->name('register');
+Route::get('/register', [UserRegistrationController::class, 'showRegistrationForm'])->middleware(['auth', \App\Http\Middleware\CheckDeveloperRole::class])->name('register.form');
+Route::post('/register', [UserRegistrationController::class, 'register'])->middleware(['auth', \App\Http\Middleware\CheckDeveloperRole::class])->name('register');
 
 use App\Http\Controllers\LoginController;
 
@@ -88,98 +88,99 @@ Route::get('/dashboard', function (Request $request) {
 
 use App\Http\Controllers\MaterialController;
 
-Route::resource('materials', MaterialController::class)->middleware('auth');
+Route::resource('materials', MaterialController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\DepositController;
 
-Route::resource('deposits', DepositController::class)->middleware('auth');
+Route::resource('deposits', DepositController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\ServiceController;
 
-Route::resource('services', ServiceController::class)->middleware('auth');
+Route::resource('services', ServiceController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\CustomerController;
 
-Route::resource('customers', CustomerController::class)->middleware('auth');
+Route::resource('customers', CustomerController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\CustomerPacchettoController;
 use App\Http\Controllers\PacchettoController;
 
 Route::resource('pacchetti', PacchettoController::class)->except('show')
-    ->parameters(['pacchetti' => 'pacchetto'])->middleware('auth');
+    ->parameters(['pacchetti' => 'pacchetto'])->middleware(['auth', 'admin']);
 Route::resource('pacchetti-acquisti', CustomerPacchettoController::class)->except('show')
-    ->parameters(['pacchetti-acquisti' => 'acquisto'])->middleware('auth');
+    ->parameters(['pacchetti-acquisti' => 'acquisto'])->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\AppaltatoreController;
 
-Route::resource('appaltatori', AppaltatoreController::class)->middleware('auth');
+Route::resource('appaltatori', AppaltatoreController::class)
+    ->parameters(['appaltatori' => 'appaltatore'])->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\WarehouseController;
 
-Route::resource('warehouses', WarehouseController::class)->middleware('auth');
+Route::resource('warehouses', WarehouseController::class)->except('show')->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\WorkController;
 
-Route::get('/works/assigned', [WorkController::class, 'assigned'])->middleware('auth')->name('works.assigned');
-Route::get('/works/unassigned', [WorkController::class, 'unassigned'])->middleware('auth')->name('works.unassigned');
-Route::post('/works/statuses', [WorkController::class, 'statuses'])->middleware('auth')->name('works.statuses');
-Route::post('/works/{work}/complete', [WorkController::class, 'complete'])->middleware('auth')->name('works.complete');
-Route::resource('works', WorkController::class)->middleware('auth');
-Route::get('/works/create/disposal', [WorkController::class, 'createDisposal'])->middleware('auth')->name('works.create.disposal');
-Route::get('/works/create/servizi', [WorkController::class, 'createServizi'])->middleware('auth')->name('works.create.servizi');
-Route::get('/works/deposits-by-material/{materialId}', [WorkController::class, 'getDepositsByMaterial'])->middleware('auth')->name('works.deposits-by-material');
+Route::get('/works/assigned', [WorkController::class, 'assigned'])->middleware(['auth', 'admin'])->name('works.assigned');
+Route::get('/works/unassigned', [WorkController::class, 'unassigned'])->middleware(['auth', 'admin'])->name('works.unassigned');
+Route::post('/works/statuses', [WorkController::class, 'statuses'])->middleware(['auth', 'admin'])->name('works.statuses');
+Route::post('/works/{work}/complete', [WorkController::class, 'complete'])->middleware(['auth', 'admin'])->name('works.complete');
+Route::resource('works', WorkController::class)->middleware(['auth', 'admin']);
+Route::get('/works/create/disposal', [WorkController::class, 'createDisposal'])->middleware(['auth', 'admin'])->name('works.create.disposal');
+Route::get('/works/create/servizi', [WorkController::class, 'createServizi'])->middleware(['auth', 'admin'])->name('works.create.servizi');
+Route::get('/works/deposits-by-material/{materialId}', [WorkController::class, 'getDepositsByMaterial'])->middleware(['auth', 'admin'])->name('works.deposits-by-material');
 
 use App\Http\Controllers\WorkerController;
 
-Route::resource('workers', WorkerController::class)->middleware('auth');
+Route::resource('workers', WorkerController::class)->middleware(['auth', 'admin']);
 
 // Rotte per l'assegnazione dei lavori
 use App\Http\Controllers\WorkAssignmentController;
 
-Route::get('/work-assignments', [WorkAssignmentController::class, 'index'])->middleware('auth')->name('work.assignments.index');
-Route::get('/work-assignments/create', [WorkAssignmentController::class, 'create'])->middleware('auth')->name('work.assignments.create');
-Route::post('/work-assignments', [WorkAssignmentController::class, 'store'])->middleware('auth')->name('work.assignments.store');
-Route::delete('/work-assignments', [WorkAssignmentController::class, 'destroy'])->middleware('auth')->name('work.assignments.destroy');
+Route::get('/work-assignments', [WorkAssignmentController::class, 'index'])->middleware(['auth', 'admin'])->name('work.assignments.index');
+Route::get('/work-assignments/create', [WorkAssignmentController::class, 'create'])->middleware(['auth', 'admin'])->name('work.assignments.create');
+Route::post('/work-assignments', [WorkAssignmentController::class, 'store'])->middleware(['auth', 'admin'])->name('work.assignments.store');
+Route::delete('/work-assignments', [WorkAssignmentController::class, 'destroy'])->middleware(['auth', 'admin'])->name('work.assignments.destroy');
 
 // Rotte per gli automezzi
 use App\Http\Controllers\VehicleController;
 
-Route::resource('vehicles', VehicleController::class)->middleware('auth');
+Route::resource('vehicles', VehicleController::class)->middleware(['auth', 'admin']);
 
 // Rotte per il report delle assegnazioni degli automezzi
 use App\Http\Controllers\VehicleAssignmentReportController;
 
-Route::get('/vehicle-assignments/report', [VehicleAssignmentReportController::class, 'index'])->middleware('auth')->name('vehicle.assignments.report');
-Route::delete('/vehicle-assignments/report/{id}', [VehicleAssignmentReportController::class, 'destroy'])->middleware('auth')->name('vehicle.assignments.report.destroy');
+Route::get('/vehicle-assignments/report', [VehicleAssignmentReportController::class, 'index'])->middleware(['auth', 'admin'])->name('vehicle.assignments.report');
+Route::delete('/vehicle-assignments/report/{id}', [VehicleAssignmentReportController::class, 'destroy'])->middleware(['auth', 'admin'])->name('vehicle.assignments.report.destroy');
 
 // Rotte per l'assegnazione degli automezzi
 use App\Http\Controllers\VehicleAssignmentController;
 
-Route::get('/vehicle-assignments', [VehicleAssignmentController::class, 'index'])->middleware('auth')->name('vehicle.assignments.index');
-Route::get('/vehicle-assignments/create', [VehicleAssignmentController::class, 'create'])->middleware('auth')->name('vehicle.assignments.create');
-Route::post('/vehicle-assignments', [VehicleAssignmentController::class, 'store'])->middleware('auth')->name('vehicle.assignments.store');
-Route::get('/vehicle-assignments/{vehicle}/{worker}/edit', [VehicleAssignmentController::class, 'edit'])->middleware('auth')->name('vehicle.assignments.edit');
-Route::put('/vehicle-assignments/{vehicle}/{worker}', [VehicleAssignmentController::class, 'update'])->middleware('auth')->name('vehicle.assignments.update');
-Route::delete('/vehicle-assignments/{vehicle}/{worker}', [VehicleAssignmentController::class, 'destroy'])->middleware('auth')->name('vehicle.assignments.destroy');
+Route::get('/vehicle-assignments', [VehicleAssignmentController::class, 'index'])->middleware(['auth', 'admin'])->name('vehicle.assignments.index');
+Route::get('/vehicle-assignments/create', [VehicleAssignmentController::class, 'create'])->middleware(['auth', 'admin'])->name('vehicle.assignments.create');
+Route::post('/vehicle-assignments', [VehicleAssignmentController::class, 'store'])->middleware(['auth', 'admin'])->name('vehicle.assignments.store');
+Route::get('/vehicle-assignments/{vehicle}/{worker}/edit', [VehicleAssignmentController::class, 'edit'])->middleware(['auth', 'admin'])->name('vehicle.assignments.edit');
+Route::put('/vehicle-assignments/{vehicle}/{worker}', [VehicleAssignmentController::class, 'update'])->middleware(['auth', 'admin'])->name('vehicle.assignments.update');
+Route::delete('/vehicle-assignments/{vehicle}/{worker}', [VehicleAssignmentController::class, 'destroy'])->middleware(['auth', 'admin'])->name('vehicle.assignments.destroy');
 
 use App\Http\Controllers\CreditCardController;
 
-Route::resource('credit-cards', CreditCardController::class);
+Route::resource('credit-cards', CreditCardController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\CreditCardAssignmentController;
 
-Route::resource('credit-card-assignments', CreditCardAssignmentController::class);
+Route::resource('credit-card-assignments', CreditCardAssignmentController::class)->middleware(['auth', 'admin']);
 
 use App\Http\Controllers\CreditCardRechargeController;
 
-Route::resource('credit-card-recharges', CreditCardRechargeController::class);
+Route::resource('credit-card-recharges', CreditCardRechargeController::class)->middleware(['auth', 'admin']);
 
 // Rotte per i report del fondo cassa (amministratore)
 use App\Http\Controllers\AdminFondoCassaController;
 use App\Http\Controllers\CashMovementReportController;
 use App\Http\Controllers\WorkerCashRechargeController;
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
     // Report fondo cassa
     Route::get('/reports/cashflow', [CashMovementReportController::class, 'index'])
         ->name('reports.cashflow.index');
@@ -259,11 +260,11 @@ Route::get('/ricevute/{ricevutaId}/pdf', [RicevutaController::class, 'downloadPD
 
 // Invia fattura via email (solo admin/sviluppatore)
 Route::post('/ricevute/{ricevutaId}/send-email', [RicevutaController::class, 'sendEmail'])
-    ->middleware('auth')
+    ->middleware(['auth', 'admin'])
     ->name('ricevute.send-email');
 
 // Gestione ricevute lato admin (solo admin/sviluppatore)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/ricevute/create/{workId}', [RicevutaController::class, 'adminCreate'])->name('admin.ricevute.create');
     Route::post('/admin/ricevute', [RicevutaController::class, 'adminStore'])->name('admin.ricevute.store');
     Route::get('/admin/ricevute/{ricevutaId}/edit', [RicevutaController::class, 'adminEdit'])->name('admin.ricevute.edit');
@@ -276,7 +277,7 @@ Route::get('/bordero/{workId}/pdf', [BorderoController::class, 'downloadPDF'])
     ->name('bordero.pdf');
 
 // Gestione borderò e catalogo pezzi lato admin (solo admin/sviluppatore)
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/bordero/{workId}', [BorderoController::class, 'edit'])->name('admin.bordero.edit');
     Route::post('/admin/bordero/{workId}', [BorderoController::class, 'save'])->name('admin.bordero.save');
     Route::post('/admin/bordero/{workId}/send-email', [BorderoController::class, 'sendEmail'])->name('admin.bordero.send');
@@ -296,7 +297,7 @@ use App\Http\Controllers\ReportDipendentiController;
 use App\Http\Controllers\ReportLavoriController;
 use App\Http\Controllers\ReportPacchettiController;
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/reports/dipendenti', [ReportDipendentiController::class, 'index'])->name('reports.dipendenti.index');
     Route::post('/reports/dipendenti', [ReportDipendentiController::class, 'generate'])->name('reports.dipendenti.generate');
     Route::post('/reports/dipendenti/pdf', [ReportDipendentiController::class, 'pdf'])->name('reports.dipendenti.pdf');
