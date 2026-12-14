@@ -69,8 +69,6 @@
         </div>
         <!-- End Page Content -->
       </div>
-      <!-- Footer -->
-      @include('partials.footer')
     </div>
   </div>
   <!-- End Wrapper -->

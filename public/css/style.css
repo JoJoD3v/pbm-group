@@ -382,3 +382,27 @@ body {
     font-size: 0.9rem;
   }
 }
+
+/* ===== LAYOUT A ALTEZZA FISSA (desktop/tablet) =====
+   La pagina non scorre: scorrono separatamente la sidebar e il contenuto sotto la topbar. */
+@media (min-width: 768px) {
+  html, body { height: 100%; overflow: hidden; }
+  #wrapper { height: 100vh; }
+  #wrapper > .sidebar {
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-shrink: 0;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,.25) transparent;
+  }
+  #content-wrapper { height: 100vh; overflow: hidden; }
+  #content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  #content > .topbar { flex-shrink: 0; }
+  #content > .container-fluid {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 1.5rem;
+  }
+}
