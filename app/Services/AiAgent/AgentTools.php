@@ -92,7 +92,6 @@ class AgentTools
     {
         $sql = rtrim(trim($sql), "; \n\r\t");
         // Le stringhe letterali non contano per i controlli (es. un cliente chiamato "Update Srl")
-        // Solo apici singoli: i doppi apici possono essere identificatori (SQLite, ANSI_QUOTES)
         $scan = preg_replace("/'(?:[^'\\\\]|\\\\.|'')*'/s", "''", $sql);
 
         $fail = fn (string $why) => throw new InvalidArgumentException("Query rifiutata: $why");
@@ -103,6 +102,10 @@ class AgentTools
         // Le regole di escape dei letterali cambiano tra driver/sql_mode: niente backslash
         if (str_contains($sql, '\\')) {
             $fail('backslash non ammesso.');
+        }
+        // Doppi apici/backtick confondono la scansione dei letterali: stringhe solo con apici singoli
+        if (strpbrk($sql, '"`') !== false) {
+            $fail('usa apici singoli per le stringhe e nomi di tabella/colonna senza virgolette.');
         }
         if (! preg_match('/^(select|with)\b/i', $scan)) {
             $fail('sono ammesse solo SELECT (o WITH ... SELECT).');
@@ -338,7 +341,7 @@ class AgentTools
                 'name' => 'query_db',
                 'description' => 'Esegue UNA query SELECT (MySQL) sul database del gestionale e restituisce le righe in JSON (max '.self::MAX_ROWS.'). '
                     .'Usala per rispondere a qualsiasi domanda sui dati e per trovare gli ID prima di una scrittura. '
-                    .'Niente commenti né più istruzioni. Se servono molte righe, aggrega (COUNT, SUM, GROUP BY).',
+                    .'Niente commenti né più istruzioni. Stringhe solo tra apici singoli; niente doppi apici, backtick o backslash. Se servono molte righe, aggrega (COUNT, SUM, GROUP BY).',
                 'inputSchema' => $obj(['sql' => $str], ['sql']),
             ],
             [
