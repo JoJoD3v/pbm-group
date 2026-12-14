@@ -37,5 +37,12 @@ return [
 
     'google_maps' => [
         'api_key' => env('GOOGLE_MAPS_API_KEY'),
-    ],    
+    ],
+
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-5-5'),
+        // Connessione per le letture dell'agente; null = connessione di default
+        'db_connection' => env('AI_AGENT_DB_CONNECTION'),
+    ],
 ];

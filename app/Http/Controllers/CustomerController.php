@@ -30,31 +30,7 @@ class CustomerController extends Controller
     // Salva un nuovo Customer
     public function store(Request $request)
     {
-        // Validazione (personalizza le regole in base al tipo)
-        if ($request->customer_type == 'fisica') {
-            $request->validate([
-                'customer_type' => 'required|in:fisica,giuridica',
-                'full_name' => 'required|string|max:255',
-                'address' => 'required|string|max:255',
-                'phone' => 'nullable|string|max:50',
-                'email' => 'nullable|email|max:255',
-                'codice_fiscale' => 'required|string|max:50',
-                'latitude_customer' => 'nullable|numeric',
-                'longitude_customer' => 'nullable|numeric',
-            ]);
-        } else { // giuridica
-            $request->validate([
-                'customer_type' => 'required|in:fisica,giuridica',
-                'ragione_sociale' => 'required|string|max:255',
-                'address' => 'required|string|max:255',
-                'phone' => 'nullable|string|max:50',
-                'email' => 'nullable|email|max:255',
-                'partita_iva' => 'required|string|max:50',
-                'codice_fiscale' => 'nullable|string|max:50',
-                'latitude_customer' => 'nullable|numeric',
-                'longitude_customer' => 'nullable|numeric',
-            ]);
-        }
+        $request->validate(Customer::rules($request->customer_type));
 
         Customer::create($request->all());
 
@@ -71,30 +47,7 @@ class CustomerController extends Controller
     // Aggiorna un Customer
     public function update(Request $request, Customer $customer)
     {
-        if ($request->customer_type == 'fisica') {
-            $request->validate([
-                'customer_type' => 'required|in:fisica,giuridica',
-                'full_name' => 'required|string|max:255',
-                'address' => 'required|string|max:255',
-                'phone' => 'nullable|string|max:50',
-                'email' => 'nullable|email|max:255',
-                'codice_fiscale' => 'required|string|max:50',
-                'latitude_customer' => 'nullable|numeric',
-                'longitude_customer' => 'nullable|numeric',
-            ]);
-        } else { // giuridica
-            $request->validate([
-                'customer_type' => 'required|in:fisica,giuridica',
-                'ragione_sociale' => 'required|string|max:255',
-                'address' => 'required|string|max:255',
-                'phone' => 'nullable|string|max:50',
-                'email' => 'nullable|email|max:255',
-                'partita_iva' => 'required|string|max:50',
-                'codice_fiscale' => 'nullable|string|max:50',
-                'latitude_customer' => 'nullable|numeric',
-                'longitude_customer' => 'nullable|numeric',
-            ]);
-        }
+        $request->validate(Customer::rules($request->customer_type));
 
         $customer->update($request->all());
 

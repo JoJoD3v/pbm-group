@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Work;
 use App\Models\Worker;
+use App\Services\WorkService;
+use Illuminate\Validation\ValidationException;
 
 class WorkAssignmentController extends Controller
 {
@@ -52,28 +54,20 @@ class WorkAssignmentController extends Controller
     /**
      * Salva una nuova assegnazione
      */
-    public function store(Request $request)
+    public function store(Request $request, WorkService $service)
     {
         $request->validate([
             'work_id' => 'required|exists:works,id',
             'worker_id' => 'required|exists:workers,id',
         ]);
-        
-        $work = Work::findOrFail($request->work_id);
-        $worker = Worker::findOrFail($request->worker_id);
-        
-        // Verifica se il lavoro e' gia' assegnato
-        if ($work->workers()->exists()) {
+
+        try {
+            $service->assign(Work::findOrFail($request->work_id), Worker::findOrFail($request->worker_id));
+        } catch (ValidationException $e) {
             return redirect()->route('work.assignments.create')
-                             ->with('error', 'Questo lavoro è già assegnato a un lavoratore.');
+                             ->with('error', collect($e->errors())->flatten()->first());
         }
 
-        $work->workers()->attach($worker->id);
-        // Un lavoro gia' completato resta completato: si registra solo chi l'ha eseguito
-        if ($work->status_lavoro !== 'Lavoro Completato') {
-            $work->status_lavoro = 'Preso in Carico';
-            $work->save();
-        }
         return redirect()->route('work.assignments.create')
                          ->with('success', 'Lavoro assegnato con successo.');
     }
@@ -81,21 +75,15 @@ class WorkAssignmentController extends Controller
     /**
      * Rimuovi un'assegnazione
      */
-    public function destroy(Request $request)
+    public function destroy(Request $request, WorkService $service)
     {
         $request->validate([
             'work_id' => 'required|exists:works,id',
             'worker_id' => 'required|exists:workers,id',
         ]);
-        
-        $work = Work::findOrFail($request->work_id);
-        $work->workers()->detach($request->worker_id);
 
-        if ($work->workers()->count() === 0) {
-            $work->status_lavoro = 'In Sospeso';
-            $work->save();
-        }
-        
+        $service->unassign(Work::findOrFail($request->work_id), Worker::findOrFail($request->worker_id));
+
         return redirect()->route('work.assignments.index')
                          ->with('success', 'Assegnazione rimossa con successo.');
     }

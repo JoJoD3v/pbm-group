@@ -176,6 +176,16 @@
     </li>
     @endif
 
+    <!-- Agente IA -->
+    @if(Auth::check() && Auth::user()->role === 'sviluppatore')
+    <li class="nav-item">
+      <a class="nav-link" href="{{ route('admin.ai-agent.index') }}">
+        <i class="bi bi-robot"></i>
+        <span>Agente IA</span>
+      </a>
+    </li>
+    @endif
+
     <!-- Chiusura del giorno -->
     @if(Auth::check() && Auth::user()->role === 'sviluppatore')
     <li class="nav-item">

@@ -337,3 +337,13 @@ Route::middleware(['auth', CheckDeveloperRole::class])->group(function () {
     Route::get('/admin/data-transfer/{entity}/template', [DataTransferController::class, 'template'])->name('admin.data-transfer.template');
     Route::post('/admin/data-transfer/{entity}/import', [DataTransferController::class, 'import'])->name('admin.data-transfer.import');
 });
+
+// Agente IA (solo sviluppatori)
+use App\Http\Controllers\AiAgentController;
+
+Route::middleware(['auth', CheckDeveloperRole::class])->prefix('admin/ai-agent')->name('admin.ai-agent.')->group(function () {
+    Route::get('/', [AiAgentController::class, 'index'])->name('index');
+    Route::post('/message', [AiAgentController::class, 'message'])->middleware('throttle:20,1')->name('message');
+    Route::post('/confirm', [AiAgentController::class, 'confirm'])->middleware('throttle:20,1')->name('confirm');
+    Route::post('/reset', [AiAgentController::class, 'reset'])->name('reset');
+});

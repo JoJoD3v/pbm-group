@@ -11,6 +11,7 @@ use App\Models\Service;
 use App\Models\Warehouse;
 use App\Models\Work;
 use App\Models\Worker;
+use App\Services\WorkService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -134,38 +135,6 @@ class WorkController extends Controller
             ->map(fn ($gruppo) => $gruppo->map(fn ($a) => ['id' => $a->id, 'label' => $a->label])->values());
     }
 
-    /**
-     * Verifica l'acquisto pacchetto scelto e restituisce l'id da salvare (null se non scalato).
-     * Va chiamato dentro una transazione: il lock sull'acquisto evita di superare i viaggi residui.
-     */
-    private function pacchettoDaScalare(Request $request, ?Work $work = null): ?int
-    {
-        if (! $request->filled('customer_pacchetto_id')) {
-            return null;
-        }
-
-        $acquisto = CustomerPacchetto::lockForUpdate()->find($request->customer_pacchetto_id);
-
-        if (! $acquisto || $acquisto->customer_id != $request->customer_id) {
-            throw ValidationException::withMessages([
-                'customer_pacchetto_id' => 'Il pacchetto selezionato non appartiene al cliente.',
-            ]);
-        }
-
-        $utilizzati = $acquisto->works()
-            ->where('status_lavoro', '!=', 'Lavoro Annullato')
-            ->when($work, fn ($q) => $q->where('id', '!=', $work->id))
-            ->count();
-
-        if ($utilizzati >= $acquisto->viaggi_acquistati) {
-            throw ValidationException::withMessages([
-                'customer_pacchetto_id' => 'Il pacchetto selezionato non ha più viaggi disponibili.',
-            ]);
-        }
-
-        return $acquisto->id;
-    }
-
     public function createServizi()
     {
         $customers = Customer::all()->sortBy(fn ($c) => $c->customer_type === 'fisica' ? $c->full_name : $c->ragione_sociale)->values();
@@ -185,156 +154,19 @@ class WorkController extends Controller
         return response()->json($material->deposits);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, WorkService $service)
     {
         if ($request->input('tipo_lavoro') === 'Servizi') {
-            return $this->storeServizi($request);
+            $work = $service->createServizi($request->all());
+
+            return redirect()->route('works.show', $work->id)
+                ->with('success', 'Lavoro Servizi creato con successo.');
         }
 
-        // La validazione può essere complessa in base alle opzioni scelte; qui un esempio base:
-        $request->validate([
-            'tipo_lavoro' => 'required|string|max:255',
-            'customer_id' => 'required|exists:customers,id',
-            'nome_partenza' => 'nullable|string|max:255',
-            'indirizzo_partenza' => 'nullable|string|max:255',
-            'nome_destinazione' => 'required|string|max:255',
-            'indirizzo_destinazione' => 'required|string|max:255',
-            'data_esecuzione' => 'nullable|date',
-            'costo_lavoro' => 'nullable|numeric',
-            'modalita_pagamento' => 'nullable|string|max:255',
-            'prezzo_materiale' => 'nullable|numeric|min:0',
-            'quantita_materiale' => 'nullable|numeric|min:0',
-            'iva_applicata' => 'nullable|boolean',
-            'customer_pacchetto_id' => 'nullable|exists:customer_pacchetti,id',
-            // Altri campi vanno validati secondo la logica della app
-        ]);
-
-        // Se è stato usato il materiale libero, usa quel campo; altrimenti, se si è scelto un materiale registrato,
-        // si potrebbe recuperare il nome e il codice eer dal materiale selezionato.
-        if ($request->materiale_option == 'registrato') {
-            // Imposta "materiale" e "codice_eer" in base al materiale selezionato
-            $material = Material::find($request->material_id);
-            $dataMateriale = [
-                'materiale' => $material ? $material->name : null,
-                'codice_eer' => $material ? $material->eer_code : null,
-                'material_id' => $material ? $material->id : null,
-                'prezzo_materiale' => $request->filled('prezzo_materiale') ? $request->prezzo_materiale : 1.00,
-                'quantita_materiale' => $request->filled('quantita_materiale') ? $request->quantita_materiale : 1.00,
-            ];
-        } else {
-            $dataMateriale = [
-                'materiale' => $request->input('materiale_libero'),
-                'codice_eer' => null,
-                'material_id' => null,
-                'prezzo_materiale' => $request->filled('prezzo_materiale') ? $request->prezzo_materiale : 1.00,
-                'quantita_materiale' => $request->filled('quantita_materiale') ? $request->quantita_materiale : 1.00,
-            ];
-        }
-
-        // Per il "nome destinazione" la logica viene gestita dal form (la select indica quale opzione è stata scelta)
-        // e, in alcuni casi, i campi indirizzo, latitude e longitude vengono auto-riempiti.
-
-        $dataEsecuzione = $request->filled('data_esecuzione')
-            ? Carbon::parse($request->data_esecuzione)->format('Y-m-d H:i:s')
-            : null;
-
-        // Salva l'ID della discarica o del cantiere scelto come destinazione
-        $dataDestinazione = [
-            'deposit_id' => $request->nome_destinazione === 'deposito' ? ($request->deposit_id ?: null) : null,
-            'warehouse_destinazione_id' => $request->nome_destinazione === 'cantiere' ? ($request->warehouse_id ?: null) : null,
-        ];
-
-        DB::transaction(function () use ($request, $dataMateriale, $dataEsecuzione, $dataDestinazione) {
-            $pacchettoId = $this->pacchettoDaScalare($request);
-
-            Work::create(array_merge(
-                $request->all(),
-                $dataMateriale,
-                ['data_esecuzione' => $dataEsecuzione],
-                ['iva_applicata' => $request->boolean('iva_applicata')],
-                $dataDestinazione,
-                ['customer_pacchetto_id' => $pacchettoId],
-                $pacchettoId ? ['costo_lavoro' => 0] : []
-            ));
-        });
+        $service->create($request->all());
 
         return redirect()->route('works.index')
             ->with('success', 'Work creato con successo.');
-    }
-
-    private function storeServizi(Request $request)
-    {
-        $request->validate([
-            'customer_id' => 'required_without:appaltatore_id|nullable|exists:customers,id',
-            'appaltatore_id' => 'required_without:customer_id|nullable|exists:appaltatori,id',
-            'indirizzo_destinazione' => 'nullable|string|max:255',
-            'indirizzo_partenza' => 'nullable|string|max:255',
-            'data_esecuzione' => 'nullable|date',
-            'costo_lavoro' => 'nullable|numeric|min:0',
-            'modalita_pagamento' => 'nullable|string|max:255',
-            'note' => 'nullable|string',
-            'servizi' => 'required|array|min:1',
-            'servizi.*.service_id' => 'required|exists:services,id',
-            'servizi.*.quantita' => 'required|integer|min:1',
-            'servizi.*.iva_applicata' => 'nullable|boolean',
-        ]);
-
-        if ($request->filled('customer_id') && $request->filled('appaltatore_id')) {
-            return back()->withInput()
-                ->withErrors(['customer_id' => 'Seleziona solo Cliente oppure solo Appaltatore, non entrambi.']);
-        }
-
-        $dataEsecuzione = $request->filled('data_esecuzione')
-            ? Carbon::parse($request->data_esecuzione)->format('Y-m-d H:i:s')
-            : null;
-
-        $work = DB::transaction(function () use ($request, $dataEsecuzione) {
-            $costoManuale = $request->filled('costo_lavoro') ? (float) $request->costo_lavoro : 0;
-            $totaleServizi = 0;
-
-            $righeServizi = [];
-            foreach ($request->input('servizi') as $riga) {
-                $service = Service::findOrFail($riga['service_id']);
-                $quantita = (int) $riga['quantita'];
-                $ivaApplicata = ! empty($riga['iva_applicata']);
-                $prezzoUnitario = (float) $service->prezzo_servizio;
-
-                $subtotale = $prezzoUnitario * $quantita;
-                if ($ivaApplicata) {
-                    $subtotale *= 1.22;
-                }
-                $totaleServizi += $subtotale;
-
-                $righeServizi[] = [
-                    'service_id' => $service->id,
-                    'nome_servizio' => $service->nome_servizio,
-                    'prezzo_unitario' => $prezzoUnitario,
-                    'quantita' => $quantita,
-                    'iva_applicata' => $ivaApplicata,
-                ];
-            }
-
-            $work = Work::create([
-                'tipo_lavoro' => 'Servizi',
-                'customer_id' => $request->input('customer_id') ?: null,
-                'appaltatore_id' => $request->input('appaltatore_id') ?: null,
-                'data_esecuzione' => $dataEsecuzione,
-                'costo_lavoro' => round($totaleServizi + $costoManuale, 2),
-                'modalita_pagamento' => $request->input('modalita_pagamento'),
-                'indirizzo_destinazione' => $request->input('indirizzo_destinazione'),
-                'indirizzo_partenza' => $request->input('indirizzo_partenza'),
-                'note' => $request->input('note'),
-            ]);
-
-            foreach ($righeServizi as $riga) {
-                $work->servizi()->create($riga);
-            }
-
-            return $work;
-        });
-
-        return redirect()->route('works.show', $work->id)
-            ->with('success', 'Lavoro Servizi creato con successo.');
     }
 
     public function show(Work $work)
@@ -359,7 +191,7 @@ class WorkController extends Controller
         return view('works.edit', compact('work', 'customers', 'materials', 'warehouses', 'workers', 'deposits', 'acquistiPacchetti', 'selectedPacchetto'));
     }
 
-    public function update(Request $request, Work $work)
+    public function update(Request $request, Work $work, WorkService $service)
     {
         // Validazione simile a store (da adattare)
         $request->validate([
@@ -379,44 +211,17 @@ class WorkController extends Controller
             'customer_pacchetto_id' => 'nullable|exists:customer_pacchetti,id',
         ]);
 
-        if ($request->materiale_option == 'registrato') {
-            $material = Material::find($request->material_id);
-            $dataMateriale = [
-                'materiale' => $material ? $material->name : null,
-                'codice_eer' => $material ? $material->eer_code : null,
-                'material_id' => $material ? $material->id : null,
-                'prezzo_materiale' => $request->filled('prezzo_materiale') ? $request->prezzo_materiale : 1.00,
-                'quantita_materiale' => $request->filled('quantita_materiale') ? $request->quantita_materiale : 1.00,
-            ];
-        } else {
-            $dataMateriale = [
-                'materiale' => $request->input('materiale_libero'),
-                'codice_eer' => null,
-                'material_id' => null,
-                'prezzo_materiale' => $request->filled('prezzo_materiale') ? $request->prezzo_materiale : 1.00,
-                'quantita_materiale' => $request->filled('quantita_materiale') ? $request->quantita_materiale : 1.00,
-            ];
-        }
+        $data = $request->all();
 
-        $dataEsecuzione = $request->filled('data_esecuzione')
-            ? Carbon::parse($request->data_esecuzione)->format('Y-m-d H:i:s')
-            : null;
-
-        // Salva l'ID della discarica o del cantiere scelto come destinazione
-        $dataDestinazione = [
-            'deposit_id' => $request->nome_destinazione === 'deposito' ? ($request->deposit_id ?: null) : null,
-            'warehouse_destinazione_id' => $request->nome_destinazione === 'cantiere' ? ($request->warehouse_id ?: null) : null,
-        ];
-
-        DB::transaction(function () use ($request, $work, $dataMateriale, $dataEsecuzione, $dataDestinazione) {
-            $pacchettoId = $this->pacchettoDaScalare($request, $work);
+        DB::transaction(function () use ($data, $work, $service) {
+            $pacchettoId = $service->pacchettoDaScalare($data, $work);
 
             $work->update(array_merge(
-                $request->all(),
-                $dataMateriale,
-                ['data_esecuzione' => $dataEsecuzione],
-                ['iva_applicata' => $request->boolean('iva_applicata')],
-                $dataDestinazione,
+                $data,
+                $service->datiMateriale($data),
+                ['data_esecuzione' => $service->dataEsecuzione($data)],
+                ['iva_applicata' => filter_var($data['iva_applicata'] ?? false, FILTER_VALIDATE_BOOLEAN)],
+                $service->datiDestinazione($data),
                 ['customer_pacchetto_id' => $pacchettoId],
                 $pacchettoId ? ['costo_lavoro' => 0] : []
             ));
@@ -459,23 +264,14 @@ class WorkController extends Controller
             ->with('success', 'Lavoro impostato come completato.');
     }
 
-    public function updateStatus(Request $request, Work $work)
+    public function updateStatus(Request $request, Work $work, WorkService $service)
     {
-        $request->validate([
-            'status_lavoro' => 'required|in:' . implode(',', Work::STATUSES),
-        ]);
-
-        // Riattivare un lavoro annullato riconsuma un viaggio del pacchetto
-        $riattivaPacchetto = $work->customerPacchetto
-            && $work->status_lavoro === 'Lavoro Annullato'
-            && $request->status_lavoro !== 'Lavoro Annullato';
-
-        if ($riattivaPacchetto && $work->customerPacchetto->residuo === 0) {
+        try {
+            $service->updateStatus($work, (string) $request->input('status_lavoro'));
+        } catch (ValidationException $e) {
             return redirect()->route('works.show', $work->id)
-                ->with('error', 'Impossibile riattivare: il pacchetto collegato non ha più viaggi disponibili.');
+                ->with('error', collect($e->errors())->flatten()->first());
         }
-
-        $work->update(['status_lavoro' => $request->status_lavoro]);
 
         return redirect()->route('works.show', $work->id)
             ->with('success', 'Status del lavoro aggiornato.');

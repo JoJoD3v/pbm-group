@@ -7,8 +7,10 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "anthropic-ai/sdk": "^1.19",
         "doctrine/dbal": "^4.2",
         "dompdf/dompdf": "^3.1",
+        "guzzlehttp/guzzle": "^7",
         "laravel/framework": "^11.31",
         "laravel/tinker": "^2.9"
     },
