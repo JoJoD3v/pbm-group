@@ -26,7 +26,7 @@ class AiAgent
         return ['messages' => [], 'pending' => null];
     }
 
-    /** @return array{state: array, reply: string, pending: ?array} */
+    /** @return array{state: array, reply: string, pending: ?array, trace: array} */
     public function send(array $state, string $text, int $userId): array
     {
         if ($state['pending']) {
@@ -45,22 +45,28 @@ class AiAgent
         }
 
         $results = $state['pending']['results'];
+        $trace = [];
         foreach ($state['pending']['writes'] as $use) {
             $r = $approve
                 ? $this->tools->write($use['name'], $use['input'] ?? [], $userId)
                 : ['content' => "L'utente ha annullato questa operazione: non è stata eseguita.", 'is_error' => true];
             $results[] = ['type' => 'tool_result', 'tool_use_id' => $use['id'], 'content' => $r['content'], 'is_error' => $r['is_error']];
+            $trace[] = self::traceEntry($use, $r['content'], $r['is_error']);
         }
 
         $state['pending'] = null;
         $state['messages'][] = ['role' => 'user', 'content' => $results];
 
-        return $this->run($state, $userId);
+        $out = $this->run($state, $userId);
+        $out['trace'] = array_merge($trace, $out['trace']);
+
+        return $out;
     }
 
     private function run(array $state, int $userId): array
     {
         $reply = [];
+        $trace = []; // tool usati in questo passo, per lo storico conversazioni
 
         for ($step = 0; $step < self::MAX_STEPS; $step++) {
             $response = $this->callModel($state['messages']);
@@ -81,7 +87,7 @@ class AiAgent
                     $reply[] = '[Risposta troncata: chiedi un riepilogo più breve.]';
                 }
 
-                return ['state' => $state, 'reply' => implode("\n\n", $reply), 'pending' => null];
+                return ['state' => $state, 'reply' => implode("\n\n", $reply), 'pending' => null, 'trace' => $trace];
             }
 
             $results = [];
@@ -93,7 +99,8 @@ class AiAgent
                 if ($this->tools->isWrite($block['name'])) {
                     $writes[] = $block;
                 } else {
-                    $results[] = $this->read($block);
+                    $results[] = $r = $this->read($block);
+                    $trace[] = self::traceEntry($block, $r['content'], $r['is_error']);
                 }
             }
 
@@ -104,6 +111,7 @@ class AiAgent
                     'state' => $state,
                     'reply' => implode("\n\n", $reply),
                     'pending' => array_map(fn ($w) => $this->tools->preview($w['name'], $w['input'] ?? []), $writes),
+                    'trace' => $trace,
                 ];
             }
 
@@ -113,7 +121,15 @@ class AiAgent
         // La cronologia termina con tool_result: il prossimo messaggio utente resta valido
         $reply[] = '[Troppi passaggi per una sola richiesta: dividi la domanda in parti più piccole.]';
 
-        return ['state' => $state, 'reply' => implode("\n\n", $reply), 'pending' => null];
+        return ['state' => $state, 'reply' => implode("\n\n", $reply), 'pending' => null, 'trace' => $trace];
+    }
+
+    /** Voce di storico: tool, input e risultato (troncato: le query possono restituire molte righe). */
+    private static function traceEntry(array $use, mixed $content, bool $isError): array
+    {
+        $text = is_string($content) ? $content : json_encode($content, JSON_UNESCAPED_UNICODE);
+
+        return ['tool' => $use['name'], 'input' => $use['input'] ?? [], 'result' => mb_strimwidth($text, 0, 3000, '…'), 'is_error' => $isError];
     }
 
     private function read(array $use): array

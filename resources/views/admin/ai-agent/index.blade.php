@@ -64,6 +64,7 @@
             <div class="fw-bold">Teppy</div>
             <div class="ai-status">l'agente AI di Tep SRL</div>
         </div>
+        <a href="{{ route('admin.ai-agent.history') }}" class="btn btn-sm btn-outline-light rounded-pill flex-shrink-0" title="Storico conversazioni"><i class="bi bi-clock-history"></i><span class="d-none d-md-inline"> Storico</span></a>
         <button type="button" id="ai-reset" class="btn btn-sm btn-outline-light rounded-pill flex-shrink-0" title="Nuova conversazione"><i class="bi bi-arrow-counterclockwise"></i><span class="d-none d-sm-inline"> Nuova conversazione</span></button>
     </div>
 
@@ -73,6 +74,7 @@
             <div class="fw-bold text-dark mb-1">Ciao, sono Teppy!</div>
             Chiedimi dati del gestionale oppure di creare e modificare lavori, clienti e assegnazioni.
             Ogni modifica ti verrà mostrata prima e partirà solo se confermi. Le cancellazioni non sono possibili da qui.
+            <div class="small mt-2" style="opacity:.75"><i class="bi bi-info-circle"></i> Le conversazioni vengono salvate per {{ \App\Models\AiMessage::RETENTION_DAYS }} giorni per migliorare Teppy.</div>
             <div class="ai-chips">
                 <button type="button">Quali lavori di domani non sono assegnati?</button>
                 <button type="button">Quanti trasporti abbiamo fatto questa settimana?</button>

@@ -347,4 +347,6 @@ Route::middleware(['auth', CheckDeveloperRole::class])->prefix('admin/ai-agent')
     Route::post('/message', [AiAgentController::class, 'message'])->middleware('throttle:20,1')->name('message');
     Route::post('/confirm', [AiAgentController::class, 'confirm'])->middleware('throttle:20,1')->name('confirm');
     Route::post('/reset', [AiAgentController::class, 'reset'])->name('reset');
+    Route::get('/storico', [AiAgentController::class, 'history'])->name('history');
+    Route::get('/storico/{conversation}', [AiAgentController::class, 'conversation'])->whereUuid('conversation')->name('conversation');
 });

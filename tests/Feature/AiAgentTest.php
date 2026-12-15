@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AiAction;
+use App\Models\AiMessage;
 use App\Models\Customer;
 use App\Models\User;
 use App\Models\Work;
@@ -188,5 +189,30 @@ class AiAgentTest extends TestCase
         $this->post(route('work.assignments.store'), ['work_id' => $work->id, 'worker_id' => $worker->id])
             ->assertSessionHas('error', 'Questo lavoro è già assegnato a un lavoratore.');
         $this->assertSame('Preso in Carico', $work->fresh()->status_lavoro);
+    }
+
+    public function test_conversation_is_logged_and_visible_in_history(): void
+    {
+        $dev = $this->user('sviluppatore');
+        $this->app->instance(AiAgent::class, $this->fakeAgent([
+            ['stop_reason' => 'tool_use', 'content' => [['type' => 'tool_use', 'id' => 't1', 'name' => 'query_db', 'input' => ['sql' => 'SELECT COUNT(*) AS n FROM works']]]],
+            ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => 'Ci sono 0 lavori.']]],
+            ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => 'Prego!']]],
+        ]));
+
+        $this->actingAs($dev)->postJson(route('admin.ai-agent.message'), ['message' => 'Quanti lavori?'])->assertOk();
+        $this->actingAs($dev)->postJson(route('admin.ai-agent.message'), ['message' => 'Grazie'])->assertOk();
+
+        $msgs = AiMessage::orderBy('id')->get();
+        $this->assertCount(2, $msgs);
+        $this->assertSame($msgs[0]->conversation_id, $msgs[1]->conversation_id);
+        $this->assertSame('Ci sono 0 lavori.', $msgs[0]->reply);
+        $this->assertSame('SELECT COUNT(*) AS n FROM works', $msgs[0]->tools[0]['input']['sql']);
+        $this->assertNull($msgs[1]->tools);
+
+        $this->actingAs($dev)->get(route('admin.ai-agent.history'))->assertOk()->assertSee('Quanti lavori?');
+        $this->actingAs($dev)->get(route('admin.ai-agent.conversation', $msgs[0]->conversation_id))
+            ->assertOk()->assertSee('Ci sono 0 lavori.')->assertSee('SELECT COUNT(*) AS n FROM works');
+        $this->actingAs($this->user('amministratore'))->get(route('admin.ai-agent.history'))->assertRedirect();
     }
 }

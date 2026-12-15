@@ -24,7 +24,7 @@ class AgentTools
     public const BLOCKED_TABLES = [
         'users', 'sessions', 'password_reset_tokens', 'cache', 'cache_locks',
         'jobs', 'job_batches', 'failed_jobs', 'migrations',
-        'credit_cards', 'ai_actions',
+        'credit_cards', 'ai_actions', 'ai_messages',
     ];
 
     public const MAX_ROWS = 200;
