@@ -217,6 +217,7 @@ Route::middleware(['auth', CheckWorkerRole::class])->group(function () {
     Route::get('/worker/jobs/{id}', [WorkerJobController::class, 'show'])->name('worker.jobs.show');
     Route::post('/worker/jobs/{id}/assumi', [WorkerJobController::class, 'assumiLavoro'])->name('worker.jobs.assumi');
     Route::post('/worker/jobs/{id}/status', [WorkerJobController::class, 'updateStatus'])->name('worker.jobs.status');
+    Route::post('/worker/jobs/{id}/rimanda', [WorkerJobController::class, 'rimanda'])->name('worker.jobs.rimanda');
     Route::post('/worker/jobs/{id}/spesa', [WorkerJobController::class, 'storeSpesaLavoro'])->name('worker.jobs.spesa.store');
     Route::post('/worker/jobs/{id}/incasso', [WorkerJobController::class, 'storeIncassoLavoro'])->name('worker.jobs.incasso.store');
     Route::post('/worker/jobs/{id}/movimento', [WorkerJobController::class, 'storeMovimentoLavoro'])->name('worker.jobs.movimento.store');

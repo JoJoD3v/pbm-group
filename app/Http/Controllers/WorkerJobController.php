@@ -208,7 +208,7 @@ class WorkerJobController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status_lavoro' => 'required|string|in:Lavoro Iniziato,Lavoro Completato,Lavoro Annullato',
+            'status_lavoro' => 'required|string|in:Lavoro Completato,Lavoro Annullato',
         ]);
 
         $user = Auth::user();
@@ -228,11 +228,6 @@ class WorkerJobController extends Controller
             }
 
             $work->status_lavoro = $request->status_lavoro;
-
-            if ($request->status_lavoro === 'Lavoro Iniziato') {
-                $work->data_esecuzione = Carbon::now();
-            }
-
             $work->save();
 
             return redirect()->route('worker.jobs.show', $work->id)
@@ -243,6 +238,37 @@ class WorkerJobController extends Controller
             return redirect()->route('worker.jobs.show', $id)
                 ->with('error', 'Errore nell\'aggiornamento dello stato. Contatta l\'amministratore.');
         }
+    }
+
+    /**
+     * Sposta l'esecuzione del lavoro al giorno dopo (sabato -> lunedì), mantenendo l'orario.
+     */
+    public function rimanda($id)
+    {
+        $worker = Auth::user()->worker;
+
+        if (! $worker) {
+            return redirect()->route('dashboard')
+                ->with('error', 'Profilo dipendente non trovato. Contatta l\'amministratore.');
+        }
+
+        $work = Work::findOrFail($id);
+
+        if (! $work->workers->contains($worker->id)) {
+            return redirect()->route('worker.jobs')
+                ->with('error', 'Non sei autorizzato ad aggiornare questo lavoro.');
+        }
+
+        $data = Carbon::parse($work->data_esecuzione ?? now())->addDay();
+        if ($data->isSunday()) {
+            $data->addDay();
+        }
+
+        $work->data_esecuzione = $data;
+        $work->save();
+
+        return redirect()->route('worker.jobs.show', $work->id)
+            ->with('success', 'Lavoro spostato a '.$data->locale('it')->isoFormat('dddd D MMMM YYYY').'.');
     }
 
     /**

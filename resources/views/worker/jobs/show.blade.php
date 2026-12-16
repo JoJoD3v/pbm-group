@@ -55,18 +55,17 @@
             <div class="col-lg-4 mb-3">
                 <form action="{{ route('worker.jobs.status', $work->id) }}" method="POST" class="w-100">
                     @csrf
-                    <input type="hidden" name="status_lavoro" value="Lavoro Iniziato">
-                    <button type="submit" class="btn btn-primary btn-lg w-100">
-                        <i class="bi bi-play-fill"></i> Lavoro Iniziato
+                    <input type="hidden" name="status_lavoro" value="Lavoro Completato">
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="bi bi-check-circle"></i> Lavoro Completato
                     </button>
                 </form>
             </div>
             <div class="col-lg-4 mb-3">
-                <form action="{{ route('worker.jobs.status', $work->id) }}" method="POST" class="w-100">
+                <form action="{{ route('worker.jobs.rimanda', $work->id) }}" method="POST" class="w-100">
                     @csrf
-                    <input type="hidden" name="status_lavoro" value="Lavoro Completato">
-                    <button type="submit" class="btn btn-success btn-lg w-100">
-                        <i class="bi bi-check-circle"></i> Lavoro Completato
+                    <button type="submit" class="btn btn-warning btn-lg w-100" onclick="return confirm('Spostare il lavoro al giorno dopo?');">
+                        <i class="bi bi-calendar-plus"></i> Scarica Giorno Dopo
                     </button>
                 </form>
             </div>
